@@ -26,42 +26,58 @@ string[] foods = { "@@@@@", "$$$$$", "#####" };
 string player = states[0];
 int food = 0;
 
-int option = ShowMenu();
-
-if (option == 1)
+try
 {
-    InitializeGame();
+    int option = ShowMenu();
 
-    while (!salida)
+    if (option == 1)
     {
-        if (TerminalResized())
-        {
-            Console.Clear();
-            Console.Write("Consola redimensionada, finalizando el programa...");
-            salida = true;
-        }
-        else
-        {
-            if (PlayerIsFaster())
-                Mover(1, false);
-            else
-                Mover(otherKeysExit: false);
+        InitializeGame();
 
-            if (GotFood())//suma puntos
-            {
-                score += 10;
-                ChangePlayer();
-                ShowFood();
-            }
-        }
-        if (powerUpActive && DateTime.Now > powerUpEnd)
+        while (!salida)
         {
-            player = states[0];
-            powerUpActive = false;
+            if (TerminalResized())
+            {
+                Console.Clear();
+                Console.Write("Consola redimensionada, finalizando el programa...");
+                salida = true;
+            }
+            else
+            {
+                if (PlayerIsFaster())
+                    Mover(1, false);
+                else
+                    Mover(otherKeysExit: false);
+
+                if (GotFood())//suma puntos
+                {
+                    score += 10;
+                    ChangePlayer();
+                    ShowFood();
+                }
+            }
+            if (powerUpActive && DateTime.Now > powerUpEnd)
+            {
+                player = states[0];
+                powerUpActive = false;
+            }
+            DrawHUD();//vista del tiempo en todo moment
         }
-        DrawHUD();//vista del tiempo en todo moment
     }
 }
+catch(Exception ex)
+{
+    Console.Clear();
+    Console.WriteLine("Algo salió mal...");
+    Console.WriteLine(ex.Message);
+}
+finally
+{
+    Console.CursorVisible = true;
+    Console.ResetColor();
+}
+
+///-----funciones-----
 //verifica si la consola es redimensionada 
 bool TerminalResized()
 {
@@ -118,24 +134,38 @@ void Mover(int speed = 1, bool otherKeysExit = false)
     }
 
     //limpiamos la pos anterior
-    Console.SetCursorPosition(lastX, lastY);
-    for (int i = 0; i < player.Length; i++)
-        Console.Write(" ");
+    try
+    {
+        Console.SetCursorPosition(lastX, lastY);
+        for (int i = 0; i < player.Length; i++)
+            Console.Write(" ");
 
-    //mantiene  al jugador dentro de la consola
-    playerX = (playerX < 0) ? 0 : (playerX >= width ? width : playerX);
-    playerY = (playerY < 0) ? 0 : (playerY >= height ? height : playerY);
+        //mantiene  al jugador dentro de la consola
+        playerX = (playerX < 0) ? 0 : (playerX >= width ? width : playerX);
+        playerY = (playerY < 0) ? 0 : (playerY >= height ? height : playerY);
 
-    Console.SetCursorPosition(playerX, playerY);
-    Console.Write(player);
+        Console.SetCursorPosition(playerX, playerY);
+        Console.Write(player);
+    }
+    catch(ArgumentOutOfRangeException)
+    {
+        salida = true;
+    }
 }
 void InitializeGame()
 {
     startTime = DateTime.Now;
     Console.Clear();
     ShowFood();
-    Console.SetCursorPosition(0, 0);
-    Console.Write(player);
+    try
+    {
+        Console.SetCursorPosition(0, 0);
+        Console.Write(player);
+    }
+    catch(ArgumentOutOfRangeException)
+    {
+        salida = true;
+    }
 }
 
 int ShowMenu()
